@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>磁盘盘点 · DiskLens</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand">
+    <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke-width="5.8" transform="rotate(-90 16 16)">
+        <circle cx="16" cy="16" r="12" stroke="#3978f5" stroke-dasharray="40 76"/>
+        <circle cx="16" cy="16" r="12" stroke="#896bee" stroke-dasharray="17 76" stroke-dashoffset="-42.5"/>
+        <circle cx="16" cy="16" r="12" stroke="#2cb79d" stroke-dasharray="10.8 76" stroke-dashoffset="-62"/>
+      </g><circle cx="16" cy="16" r="4.5" fill="currentColor"/>
+    </svg>
+    <strong>DiskLens</strong><span>磁盘盘点</span>
+  </div>
+  <div class="actions"><button id="demo" class="quiet" data-icon="play" aria-label="操作演示"><span>操作演示</span></button><button id="scan" data-icon="refresh">重新扫描</button></div>
+</div></header>
+<main class="wrap">
+<div id="notice" role="alert" hidden></div>
+<section class="overview" aria-label="内置磁盘使用情况">
+  <div class="capacity">
+   <div class="drive"><svg width="50" height="48" viewBox="0 0 60 54" aria-hidden="true">
+    <defs><linearGradient id="metal" x1="0" x2="0.8" y1="0" y2="1"><stop stop-color="#fcfdff"/><stop offset=".6" stop-color="#dce1e9"/><stop offset="1" stop-color="#c3cbd6"/></linearGradient>
+    <linearGradient id="edge" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d0d6de"/><stop offset="1" stop-color="#909cab"/></linearGradient></defs>
+    <rect x="3" y="32" width="54" height="16" rx="6" fill="url(#edge)" stroke="#95a1b0"/>
+    <path d="M4 31 10 9Q11 5 16 5H44Q49 5 50 9L56 31Q58 36 52 36H8Q2 36 4 31Z" fill="url(#metal)" stroke="#aab4c2"/>
+    <path d="M5 34Q6 36 9 36H51Q54 36 55 34" fill="none" stroke="#fff" stroke-opacity=".9"/>
+    <path d="M10 42H26" stroke-width="2.5" stroke="#6a7685" stroke-linecap="round"/>
+    <circle cx="49" cy="42" r="2.3" fill="#377f70"/><circle cx="49" cy="42" r="1.6" fill="#78ffd9"/>
+    <path d="M16 10H44" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+   </svg><div><h1>内置磁盘 <span>APFS</span></h1><p id="used">正在统计各目录占用</p></div></div>
+   <div class="avail"><span>可用空间</span><b id="free">—</b></div>
+  </div>
+  <div id="meter" class="pending"></div><div id="legend"></div>
+  <div id="insight" hidden></div>
+</section>
+<section class="explore" aria-label="磁盘分析">
+  <div class="toolbar">
+   <nav id="tabs" aria-label="分析视图"><button data-tab="tree">空间分布</button><button data-tab="items">清理建议</button><button data-tab="files">大文件</button><button data-tab="changes">最近变化</button></nav>
+   <div id="tools"><label class="search"><span id="magnify"></span><input id="query" type="search" placeholder="搜索名称或路径" aria-label="搜索名称或路径"></label>
+   <select id="order" aria-label="排序"><option value="size">从大到小</option><option value="small">从小到大</option><option value="name">按名称</option></select></div>
+  </div>
+  <div id="tiers" role="group" aria-label="建议类别" hidden></div>
+  <div id="tierHint" hidden></div>
+  <div class="context"><div id="crumbs" hidden></div><div id="summary"></div></div>
+  <div id="columns" class="gridline" hidden><span>名称</span><span>占用分布</span><span>占用空间</span><span>占比</span></div>
+  <div id="entries"><div class="empty">扫描完成后，将在这里显示磁盘占用。</div></div>
+  <button id="more" class="link" hidden>显示更多</button>
+</section>
+<footer><span id="local"><i></i>本机只读</span><span id="status" role="status">正在读取本机磁盘…</span><button id="scope" class="quiet" data-icon="info">扫描范围</button></footer>
+</main>
+<aside class="basket" hidden aria-label="清理清单">
+ <div class="dock wrap">
+  <button id="review" class="quiet" aria-expanded="false" aria-controls="tray"><span id="count">0</span><span class="basket-label">已选项目</span><b id="sum">0 MB</b><span id="expand"></span></button>
+  <button class="quiet" id="clear">清空</button>
+  <div id="buttons">
+   <button id="preview" data-icon="eye">预览</button><button id="save" data-icon="download" aria-label="导出 TXT" title="导出 TXT"><span>导出 TXT</span></button>
+   <button class="primary" id="copy" data-icon="copy">复制清理 Prompt</button>
+  </div>
+ </div>
+ <div id="tray" class="wrap" hidden><div class="rowtitle"><h2>清理清单</h2><span id="forecast"></span></div><div id="chosen"></div><p id="hint"></p></div>
+</aside>
+<dialog id="modal" aria-labelledby="heading"><div class="rowtitle"><h2 id="heading"></h2><button class="quiet" id="close" aria-label="关闭" data-icon="close"></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
