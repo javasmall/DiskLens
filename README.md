@@ -34,9 +34,13 @@
 
 ### 首次打开与校验
 
-本版本采用本地签名，未经 Apple Developer ID 签名和公证。请确认下载来源并核对校验值。如果 macOS 阻止打开，请参考 [Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。无需关闭系统安全功能。
+**v1.0.0 使用本地签名，尚未通过 Apple 公证。** 如果首次打开时提示“Apple 无法验证 DiskLens”，先点「完成」。请确认下载自本仓库的 [Releases](https://github.com/javasmall/DiskLens/releases)，并按下方步骤核对 ZIP。校验值可帮助判断下载文件是否一致，无法替代 Apple 的安全检查。
 
-可选校验步骤为将 [SHA256SUMS.txt](https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt) 和所选 ZIP 放在同一目录，进入该目录，再运行对应命令。
+确认信任这个版本后，可按 [Apple 官方指引](https://support.apple.com/zh-cn/102445) 操作。在尝试打开应用后，进入「系统设置 → 隐私与安全性」，找到 DiskLens 对应的「仍要打开」，按提示确认。以后通常可以直接双击该应用。不要关闭系统安全功能。如果系统提示软件会损害电脑、文件已损坏或校验值不一致，请停止运行。
+
+只需要盘点时，直接打开 `DiskLens.app` 即可。安装 Skill 时若独立脚本被拦截，也可按上方说明手动复制整个文件夹。
+
+把 [SHA256SUMS.txt](https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt) 和同一版本的 ZIP 放在同一目录。在终端进入该目录并运行对应命令，输出应为文件名和 `OK`。
 
 ```sh
 # Mac 应用
