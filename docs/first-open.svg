@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" role="img" aria-labelledby="title desc">
+  <title id="title">DiskLens 首次打开位置示意</title>
+  <desc id="desc">系统设置的隐私与安全性中，滚动到安全性，在 DiskLens 被阻止的提示右侧找到仍要打开。</desc>
+  <rect width="960" height="224" rx="20" fill="#f5f6f8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+    <text x="30" y="41" font-size="19" fill="#4e596c">系统设置　›　隐私与安全性　›　安全性</text>
+    <text x="927" y="41" text-anchor="end" font-size="16" fill="#626d7e">首次打开示意</text>
+    <rect x="27" y="64" width="906" height="132" rx="14" fill="#fff" stroke="#dce0e6"/>
+    <text x="50" y="116" font-size="23" font-weight="600" fill="#1d2430">已阻止“DiskLens”以保护 Mac。</text>
+    <text x="50" y="162" font-size="18" fill="#566273">核对下载来源和校验值，确认信任后再打开。</text>
+    <rect x="751" y="87" width="154" height="54" rx="13" fill="none" stroke="#e54f4a" stroke-width="3"/>
+    <rect x="758" y="94" width="140" height="40" rx="9" fill="#ebecf0"/>
+    <text x="828" y="121" font-size="21" text-anchor="middle" fill="#171b22">仍要打开</text>
+  </g>
+</svg>

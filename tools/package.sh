@@ -19,7 +19,9 @@ mkdir -p "$stage/app"
 cp README.md LICENSE "$stage/app/"
 ditto "$app" "$stage/app/DiskLens.app"
 for package in app skill; do
-    cp demo.gif "$stage/$package/"
+    mkdir -p "$stage/$package/docs"
+    cp docs/first-open.svg "$stage/$package/docs/"
+    cp demo.gif 首次打开.txt "$stage/$package/"
 done
 ditto -c -k --norsrc "$stage/app" "$stage/DiskLens-macOS.zip"
 ditto -c -k --norsrc "$stage/skill" "$stage/mac-storage-review.zip"
