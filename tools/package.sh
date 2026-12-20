@@ -25,10 +25,14 @@ for package in app skill; do
 done
 ditto -c -k --norsrc "$stage/app" "$stage/DiskLens-macOS.zip"
 ditto -c -k --norsrc "$stage/skill" "$stage/mac-storage-review.zip"
+# A single SKILL.md for hosts that reject native binaries. DiskLens runs from Applications.
+mkdir -p "$stage/import/mac-storage-review"
+cp mac-storage-review/SKILL.md "$stage/import/mac-storage-review/"
+ditto -c -k --norsrc "$stage/import" "$stage/mac-storage-review-lite.zip"
 xcrun swift tools/ZipNames.swift "$stage/DiskLens-macOS.zip" "$stage/mac-storage-review.zip"
-for file in DiskLens-macOS.zip mac-storage-review.zip; do
+for file in DiskLens-macOS.zip mac-storage-review.zip mac-storage-review-lite.zip; do
     unzip -tq "$stage/$file"
     mv "$stage/$file" dist/
 done
 cp Web/demo.mp4 dist/DiskLens-demo.mp4
-(cd dist && shasum -a 256 DiskLens-macOS.zip mac-storage-review.zip DiskLens-demo.mp4 > SHA256SUMS.txt)
+(cd dist && shasum -a 256 DiskLens-macOS.zip mac-storage-review.zip mac-storage-review-lite.zip DiskLens-demo.mp4 > SHA256SUMS.txt)

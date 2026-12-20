@@ -1,132 +1,147 @@
-# DiskLens · Mac 磁盘空间分析
+<div align="center">
 
-**在 Mac 上查清空间去向，选好清理项，再决定是否动手。** DiskLens 用本机网页展示目录占用、大文件和最近变化。可以双击打开，也可以让 AI 助手通过 Skill 启动。
+# DiskLens
 
-[**下载 Skill**](https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip)　·　[**下载 Mac 应用**](https://github.com/javasmall/DiskLens/releases/latest/download/DiskLens-macOS.zip)　·　[各助手安装方式](#各助手安装方式)　·　[首次打开被拦截](#首次打开与校验)　·　[更新记录](https://github.com/javasmall/DiskLens/releases)
+**在 Mac 上找出占空间的目录，看看哪些文件值得清理。**
 
-macOS 12 及以上 · Apple 芯片和 Intel · APFS 启动盘 · 可离线扫描 · MIT 许可
+[下载完整 Skill][full]　·　[下载 Mac 应用][app]　·　[安装指南](#安装与使用)　·　[首次打开被拦截](#首次打开与校验)　·　[更新记录][releases]
+
+macOS 12+　·　Apple 芯片 / Intel　·　APFS 启动盘　·　MIT
+
+</div>
+
+「用户资源库怎么又大了 10 GB？」打开 DiskLens，点进目录看占用，切到「最近变化」找增长最快的文件夹，再到「清理建议」核对每一项的用途和影响。**扫描、勾选和导出都不会删除文件。**
+
+[![DiskLens 演示：逐层查看目录，复制路径，勾选缓存并预览清单](demo.gif)][video]
+
+[下载 20 秒操作演示][video] · 演示使用示例数据。实际盘点在本机完成，网页和视频都可以离线使用。
 
 ## 选哪个包？
 
-| 我想这样用 | 下载一个就够了 | 第一步 |
+| 你想怎么用 | 下载 | 解压后做什么 |
 | --- | --- | --- |
-| 在 AI 助手里说一句“打开 DiskLens” | [**mac-storage-review.zip**](https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip) | 解压，按[所用助手](#各助手安装方式)添加技能。包内已含 Mac 应用。 |
-| 自己打开看看，暂时不用 AI | [**DiskLens-macOS.zip**](https://github.com/javasmall/DiskLens/releases/latest/download/DiskLens-macOS.zip) | 解压，双击 `DiskLens.app`，浏览器会打开本机分析页。 |
+| 对助手说“打开 DiskLens” | **[完整 Skill][full]**，已含应用 | 双击「安装 Skill.command」，选择助手。 |
+| 不用 AI，自己看磁盘 | **[Mac 应用][app]** | 双击 `DiskLens.app`，在默认浏览器查看结果。 |
+| 已装好 App，助手只接受文本技能 | **[轻量 Skill][lite]**，仅含 `SKILL.md` | 按[轻量包说明](#轻量包)导入，复用已安装的应用。 |
 
-**Skill 名称为 `mac-storage-review`。** 助手读取 `SKILL.md` 来启动应用或解读结果，随包提供的 `DiskLens.app` 负责扫描和展示。无需安装 Python、Node.js、Homebrew 或 Xcode。
+**第一次用 Skill，选第一行就够了。** 技能名是 `mac-storage-review`。助手根据 [SKILL.md](https://github.com/javasmall/DiskLens/blob/main/mac-storage-review/SKILL.md) 启动程序或解读结果，DiskLens 负责扫描和展示。无需另装 Python、Node.js、Homebrew 或 Xcode。GitHub 自动生成的 Source code 供开发者构建。
 
 > [!IMPORTANT]
-> 当前版本采用本地签名，尚未通过 Apple 公证。如果 Mac 提示无法验证 DiskLens，先点「完成」。[核对下载来源和校验值](#首次打开与校验)，确认信任后再到「系统设置 → 隐私与安全性 → 安全性」，点 DiskLens 旁的「仍要打开」。[查看按钮位置](docs/first-open.svg)
-
-## 20 秒操作演示
-
-[![DiskLens 操作演示，依次查看目录占用、复制路径、勾选缓存并预览清单](demo.gif)](https://github.com/javasmall/DiskLens/releases/download/v1.0.1/DiskLens-demo.mp4)
-
-[下载完整 MP4](https://github.com/javasmall/DiskLens/releases/download/v1.0.1/DiskLens-demo.mp4) · 演示使用示例数据。应用右上角也可离线观看。
+> 本版使用本地签名，尚未通过 Apple 公证。如果 Mac 提示无法验证 DiskLens，先点「完成」。[核对来源和校验值](#首次打开与校验)，确认信任后再到「系统设置 → 隐私与安全性 → 安全性」，点 DiskLens 右侧的「仍要打开」。[查看按钮位置](docs/first-open.svg)
 
 ## 安装与使用
 
-### 用一句话启动
+下载并解压[完整 Skill][full]，双击「安装 Skill.command」，输入[对应序号](#各助手安装方式)并回车。扣子桌面端请直接按表中步骤添加文件夹。安装器只写入所选位置，已有同名技能时会停止。升级前请将旧版移到技能目录外备份。
 
-1. 从 [Releases](https://github.com/javasmall/DiskLens/releases/latest) 下载 **mac-storage-review.zip**，在访达里完整解压。GitHub 自动生成的 Source code 和仓库里的源码目录都不包含编译好的应用。
-2. 按下表选择一种安装方式。需要选文件夹时，选内层的 **`mac-storage-review/`**，打开它应当同时看到 [`SKILL.md`](mac-storage-review/SKILL.md) 和 `DiskLens.app`。请保留整个文件夹。
-3. 在助手中刷新技能列表或新开一个本机会话，发送下面这句话。
+刷新技能列表或新开一个**本机会话**，试试这句话。
 
 ```text
-用 mac-storage-review 打开 DiskLens。只打开页面，先不要清理。
+用 mac-storage-review 打开 DiskLens，先不要清理。
 ```
 
-浏览器打开本机页面并显示扫描进度，就可以开始查看了。想让助手进一步分析，可以这样问。
+浏览器打开分析页即表示启动成功。首次启动自动扫描，再次打开会复用已有结果。你也可以按需要换一种问法。
 
-```text
-帮我找出占用最大的三个目录，列出可以优先清理的缓存、占用和影响。先不要删除文件。
-```
+| 你说 | 助手会做什么 |
+| --- | --- |
+| “这台 Mac 还剩多少空间？” | 只查容量，不打开页面。 |
+| “重新扫描，列出增长最大的三个目录。” | 更新扫描结果，与上次比较。首次扫描会建立基线。 |
+| “哪些缓存可以优先清理？列出占用和影响。” | 分开说明可再生成的缓存、需确认的副本和应在应用内处理的数据。 |
+| “只复核这份清单，别删文件。” | 重新核对路径、大小、文件标识和运行状态，报告变化和跳过原因。 |
 
 ### 各助手安装方式
 
-DiskLens 需要助手能在**这台 Mac** 上运行随包提供的程序。仅支持云端执行、只能读取文档，或企业策略禁止启动本地应用的会话，无法直接完成扫描。此时仍可双击 Skill 文件夹里的 `DiskLens.app`。
+安装器里找不到你的工具，或安装脚本被拦截时，也可以手动复制。访达按 **⌘⇧G** 输入目标目录，把解压后的整个 **`mac-storage-review` 文件夹**放进去。完整包里 `SKILL.md` 和 `DiskLens.app` 应该在同一层。
 
-#### 千问办公、WorkBuddy、扣子等桌面助手
-
-| 工具 | 在 Mac 上怎么添加 |
-| --- | --- |
-| [千问办公](https://docs.qwenwork.cn/features/skills) | 将整个 `mac-storage-review` 文件夹放进 `~/.qwenworkcn/skills/`。在桌面端「扩展 → 技能」检查是否已加载，选择本机任务。 |
-| [腾讯 WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | 使用[项目模式](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)时，把整个文件夹放到项目的 `.codebuddy/skills/` 下，在该项目中调用。使用「技能 → 添加技能 → 上传技能」时，先确认客户端支持保留应用文件。 |
-| [扣子（Coze）桌面端](https://docs.coze.cn/cozespace_using_skills) | 在「设置 → 本机技能扫描 → 管理目录」添加技能文件夹，再从对话的「＋ → 技能 → 从个人设备添加技能」选中它。需要[本地设备能力](https://docs.coze.cn/cozespace_local_device)，并保持 Mac 和桌面端在线。 |
-| [Qoder](https://docs.qoder.com/zh/extensions/skills) | 将整个文件夹放进 `~/.qoder/skills/`，在本机项目中调用。 |
-| [CodeBuddy Code](https://www.codebuddy.cn/docs/cli/skills) | 将整个文件夹放进 `~/.codebuddy/skills/`。 |
-| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/zh/users/features/skills/) | 将整个文件夹放进 `~/.qwen/skills/`，也可使用下方安装器的选项 4。 |
-
-在访达按 **⌘⇧G** 可输入上表中的目录路径。以千问办公为例，复制完成后应能看到 `~/.qwenworkcn/skills/mac-storage-review/SKILL.md`。
-
-> 表中列的是各工具官方文档提供的接入方式，尚未逐款完成 DiskLens 启动实测。若上传入口只收特定格式的 ZIP，或过滤了 `.app`，请优先用本机目录方式。不要只上传 `SKILL.md`，也不要把包含安装器、说明和演示的外层 ZIP 当作单个技能导入。
-
-#### 使用随包安装器
-
-双击解压后的 **安装 Skill.command**，输入序号并回车。安装器只写入所选目录，遇到同名技能会停止。升级时先把原文件夹移到技能目录外备份。也可手动复制到对应目录。
-
-| 序号 | 助手 | 默认目录 |
-| --- | --- | --- |
-| 1 | Codex | `~/.codex/skills/`，可用 `CODEX_HOME` 自定义 |
-| 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/`，可用 `CLAUDE_CONFIG_DIR` 自定义 |
+| 序号 | 本机助手 | 安装位置或操作 |
+| :---: | --- | --- |
+| 5 | [千问办公](https://docs.qwenwork.cn/features/skills) | `~/.qwenworkcn/skills/`，在「扩展 → 技能」确认加载，选择本机任务。 |
+| 9 | [腾讯 WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project) | 选择本机项目，粘贴项目文件夹的绝对路径。安装到该项目的 `.codebuddy/skills/`，在同一项目里调用。 |
+| 手动 | [扣子 Coze 桌面端](https://docs.coze.cn/cozespace_using_skills) | 把技能文件夹留在固定位置，从「设置 → 本机技能扫描 → 管理目录」添加，再从对话的「＋ → 技能 → 从个人设备添加技能」选中。需要[本地设备能力](https://docs.coze.cn/cozespace_local_device)。 |
+| 6 | [Qoder](https://docs.qoder.com/zh/extensions/skills) | `~/.qoder/skills/` |
+| 7 | [CodeBuddy Code](https://www.codebuddy.cn/docs/cli/skills) | `~/.codebuddy/skills/` |
+| 8 | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/zh/users/features/skills/) | `~/.qwen/skills/`，与千问办公的目录不同。 |
+| 1 | Codex | `~/.codex/skills/`，支持自定义 `CODEX_HOME`。 |
+| 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/`，支持自定义 `CLAUDE_CONFIG_DIR`。 |
 | 3 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills/` |
-| 4 | 支持共享技能目录的助手 | `~/.agents/skills/` |
+| 4 | 支持共享目录的助手 | `~/.agents/skills/` |
 
-安装器的四个目录已在临时用户目录中验证，覆盖了取消、重复安装和已有文件保护。其他支持自定义本机命令的工具，可以将工作目录设为解压后的 `mac-storage-review`，使用以下命令打开页面。
+**兼容范围**　已在临时目录验证安装器的九个选项，尚未逐款实测桌面客户端。能识别技能的助手还需要获准在这台 Mac 上运行程序。仅有云端沙箱、文件读取权限或被企业策略限制时，请直接双击应用。WorkBuddy 的项目目录可能由 Git 跟踪，请勿将本机应用提交到共享项目。
+
+### 轻量包
+
+适合已经安装 DiskLens，或[技能上传入口](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)会过滤应用文件的用户。
+
+1. 将 [DiskLens.app][app] 放进「应用程序」或个人目录的 `~/Applications/`，先双击确认能正常打开。
+2. 下载 [mac-storage-review-lite.zip][lite]。支持单文件夹 ZIP 的工具可直接导入。只接受文档时，解压后选择里面的 `SKILL.md`。
+3. 在本机会话里说“用 mac-storage-review 打开 DiskLens”。轻量包和完整包使用同一个技能名，二选一即可。
+
+<details>
+<summary>助手只能配置一条本机启动命令怎么办？</summary>
+
+使用完整包时，把工作目录设为解压后的 `mac-storage-review` 文件夹，运行以下命令。
 
 ```sh
 ./DiskLens.app/Contents/MacOS/DiskLens --open
 ```
 
-## 怎么看扫描结果？
+应用已放进系统「应用程序」目录时，也可直接运行 `open /Applications/DiskLens.app`。
 
-| 想知道什么 | 去哪里看 |
-| --- | --- |
-| 用户资源库里究竟是什么占了空间？ | **空间分布** → 逐层点进目录，在面包屑里复制当前路径。汇总分组没有单一目录。 |
-| 哪些项目适合先清？ | **清理建议** → 查看用途、影响和应用运行状态。能重新生成的缓存、需核对的副本、需在应用内管理的数据会分开列出。 |
-| 下载过几份相同的安装包？ | **大文件** → 查看文件位置。下载目录顶层符合条件的 DMG 和 PKG 会按内容比对，保留一份原件。 |
-| 上次扫描后，哪些目录变大了？ | **最近变化** → 和上次扫描比较。首次扫描建立基线，下一次才能看到变化。 |
+</details>
 
-**勾选、复制和导出都不会删除文件。** 在底栏预览清单，确认每个路径后，再决定是否把清理 Prompt 交给本机助手。执行前应重新核对文件、大小和运行状态。个人资料、应用与副本需要单独确认。
+## 从查看到清理
+
+1. **找占用。** 在「空间分布」逐层点进目录，点面包屑复制当前路径。在「大文件」里可以分别复制文件和所在目录的路径。
+2. **看变化。** 「最近变化」比较前后两次扫描。想查重复下载的安装包，可以查看「清理建议」里的副本和保留原件。
+3. **挑项目。** 查看每项的用途、风险和占用，勾选后在底栏预览。可以复制清理 Prompt 或导出 TXT 留待复核。
+
+只有在你明确要求执行后，能操作本机的助手才应按清单处理选定路径。个人文件、应用和副本需要单独确认。清单含绝对路径和文件标识，请先检查再分享。
 
 <details>
-<summary>为什么目录加起来和系统占用不同？哪些项目会进入清单？</summary>
+<summary>为什么目录合计与系统占用不同？哪些项目会进入建议？</summary>
 
-- APFS 共享数据块、系统保护、权限缺口和扫描期间的写入都会影响统计。统计差额不能当作可回收空间，勾选合计也不等于实际释放量。
-- 优先项为可重新生成、同一应用合计至少 20 MB、扫描时未检测到相关进程的缓存。运行状态只反映扫描当时的情况。
-- 大文件页列出常用个人目录和部分开发目录中分配空间至少 50 MB 的前 150 项。重复安装包检查只读取本机同大小的候选文件，每份最多 1 GB，每轮最多 2 GB。
+- APFS 共享数据块、系统保护、权限缺口和扫描期间的写入会影响统计。统计差额不能直接回收，勾选合计也不保证是实际释放的容量。
+- 优先项是可以重新生成、同一应用合计至少 20 MB、扫描时未检测到相关进程的缓存。应用状态可能在扫描后改变。
+- 大文件页展示常用个人目录和部分开发目录中分配空间至少 50 MB 的前 150 项。重复安装包检查仅比较下载目录顶层、本机可读且大小相同的 DMG 和 PKG，每份最多 1 GB，每轮最多 2 GB。
 - 最近变化优先展示至少 10 MB 的变动，仅比较两次都能看到的目录。已消失的目录无法逐项回溯。
 
 </details>
 
-### 首次打开与校验
+## 首次打开与校验
 
-确认 ZIP 来自[本项目的 Releases](https://github.com/javasmall/DiskLens/releases)，将同一版本的 SHA256SUMS.txt 放在 ZIP 旁边（[最新版校验文件](https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt)）。在终端进入下载目录，按所选文件运行其中一条命令，结果应显示文件名和 `OK`。
+从[版本页][releases]将同一版本的 ZIP 和 SHA256SUMS.txt 下载到同一目录（[最新版校验文件][checksums]）。在终端进入这个目录，按下载的文件运行对应命令，结果应显示文件名和 `OK`。
 
 ```sh
-# Skill 安装包
+# 完整 Skill
 grep '  mac-storage-review.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 
-# Mac 独立应用
+# Mac 应用
 grep '  DiskLens-macOS.zip$' SHA256SUMS.txt | shasum -a 256 -c -
+
+# 轻量 Skill
+grep '  mac-storage-review-lite.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
-校验值可帮助确认文件一致性，无法替代 Apple 公证。若提示文件损坏、检测到恶意软件或校验不一致，请停止运行。
+校验值只帮助确认文件一致性，无法替代 Apple 公证。若系统报告恶意软件、文件损坏或校验值不一致，请停止运行。
 
-首次双击后若提示无法验证开发者，点「完成」。仅在确认信任该版本时，按 [Apple 官方指引](https://support.apple.com/zh-cn/102445) 进入「系统设置 → 隐私与安全性」，向下滚动到「安全性」，在 DiskLens 旁点「仍要打开」并确认。无需更改全局安全设置。若安装脚本被单独拦截，可手动复制技能文件夹。
+首次打开若提示无法验证开发者，先点「完成」。仅在确认信任该版本时，按 [Apple 官方指引](https://support.apple.com/zh-cn/102445) 进入「系统设置 → 隐私与安全性」，向下滚动到「安全性」，在 DiskLens 旁点「仍要打开」并确认。无需更改全局安全设置。
 
 ![在安全性区域找到 DiskLens 右侧的仍要打开](docs/first-open.svg)
 
 ## 隐私与常见问题
 
-**扫描结果会上传吗？** DiskLens 仅监听 `127.0.0.1`，网页和视频内置在应用中。详细报告留在内存中，基线和会话信息保存在 `~/Library/Caches/mac-storage-review/`。请勿公开本机链接。若使用 AI 助手，发送给它的路径、摘要和清单会按该工具的数据规则处理。
+**扫描结果会上传吗？** DiskLens 仅监听 `127.0.0.1`。详细报告留在内存中，基线和会话信息保存在 `~/Library/Caches/mac-storage-review/`。请勿公开会话网址。你交给 AI 助手的摘要、路径或清单按该工具的数据规则处理。
 
-**助手找到了技能，为什么没有打开页面？** 先在访达检查 `SKILL.md` 旁是否有完整的 `DiskLens.app`。双击它确认本机可运行，再检查助手是否在本机执行、是否允许启动应用。只有源码或缺少应用时，请重新下载 [Skill 完整包](https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip)。
+**助手能找到技能，却打不开页面？** 先在访达里双击应用。完整包检查技能文件夹内的应用，轻量包检查「应用程序」里的应用。确认能运行后，再检查会话是否连接到本机、是否有启动权限。页面链接失效时，重新打开 DiskLens 即可。本机服务空闲两小时后自动退出。
 
-**部分目录没有结果？** macOS 可能询问是否允许访问桌面、文稿或下载目录。可以拒绝，报告只统计可读取的内容。
-
-**上次的网页打不开了？** 本机服务空闲两小时后会退出。重新打开 DiskLens 即可，端口和会话地址可能变化。
+**为什么有些目录没有结果？** macOS 可能询问是否允许访问桌面、文稿或下载目录。可以拒绝，报告只统计能读取的内容。
 
 ---
 
-[构建与发布](BUILD.md) · [MIT 许可](LICENSE) · [反馈问题](https://github.com/javasmall/DiskLens/issues)　提交反馈前请隐去个人路径、清单和本机会话链接。
+[构建与发布](https://github.com/javasmall/DiskLens/blob/main/BUILD.md) · [MIT 许可](LICENSE) · [反馈问题](https://github.com/javasmall/DiskLens/issues)　提交反馈前请隐去个人路径、本机会话链接和清单。
+
+[full]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip
+[app]: https://github.com/javasmall/DiskLens/releases/latest/download/DiskLens-macOS.zip
+[lite]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review-lite.zip
+[video]: https://github.com/javasmall/DiskLens/releases/download/v1.0.2/DiskLens-demo.mp4
+[checksums]: https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt
+[releases]: https://github.com/javasmall/DiskLens/releases

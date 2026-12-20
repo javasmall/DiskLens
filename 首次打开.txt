@@ -1,15 +1,20 @@
-DiskLens  ·  首次打开
+DiskLens  ·  先选一种打开方式
 
-只想查看空间？直接双击 DiskLens.app。Skill 包里的应用在 mac-storage-review 文件夹内。
-想让本机助手启动？双击「安装 Skill.command」选择一个助手，或手动复制整个 mac-storage-review 文件夹到它的 skills 目录。
-安装后可以说「用 mac-storage-review 打开 DiskLens」。
+直接查看
+双击 DiskLens.app。完整 Skill 包里的应用在 mac-storage-review 文件夹中。
+
+请助手启动
+完整包里双击「安装 Skill.command」，选择对应的助手。安装后新开本机会话，说「用 mac-storage-review 打开 DiskLens」。
+扣子桌面端可从「本机技能扫描」添加 mac-storage-review 文件夹。请把这个文件夹留在固定位置。
+若助手只能导入文本技能，请将 DiskLens.app 移到「应用程序」，再导入轻量包 mac-storage-review-lite.zip。
+请勿同时安装两个同名技能。具体目录和安装选项见 README.md。
 
 如果 macOS 提示“Apple 无法验证 DiskLens”
-1. 点击「完成」。请核对 GitHub 下载来源和同版本的 SHA-256 校验值，方法见 README.md。
+1. 点击「完成」。核对 GitHub 下载来源和同版本的 SHA-256 校验值，方法见 README.md。
 2. 确认信任后，进入「系统设置 → 隐私与安全性」，向下滚动到「安全性」。
 3. 找到“已阻止 DiskLens 以保护 Mac”，点击右侧「仍要打开」，按系统提示确认。
-   只对核实过的应用操作，无需更改“允许以下来源的应用程序”。具体位置见 docs/first-open.svg。
+   不需要更改全局安全设置。位置见 docs/first-open.svg。
 
-如果安装脚本被单独拦截，可以手动复制 Skill 文件夹。若文件损坏、校验不一致或系统报告恶意软件，请停止运行。
+如果安装脚本被单独拦截，可以手动复制技能文件夹。若文件损坏、校验不一致或系统报告恶意软件，请停止运行。
 下载与校验  https://github.com/javasmall/DiskLens/releases
 Apple 说明  https://support.apple.com/zh-cn/102445

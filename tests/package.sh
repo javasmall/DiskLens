@@ -23,7 +23,7 @@ test -z "$(ls -A "$HOME")"
 if "$install" bad-selection 2>/dev/null; then exit 1; fi
 test -z "$(ls -A "$HOME")"
 n=0
-for f in .codex .claude .gemini .agents; do
+for f in .codex .claude .gemini .agents .qwenworkcn .qoder .codebuddy .qwen; do
  n=$((n+1))
  printf '%s\n' "$n" | "$install" >"$p/message"
  dest="$HOME/$f/skills/mac-storage-review"
@@ -38,6 +38,31 @@ for f in .codex .claude .gemini .agents; do
  grep -q keep "$dest/sentinel"
  echo "$f installed + retained"
 done
+# A project path must be explicit, local, and existing. Do not follow configuration symlinks.
+project="$p/项目 A"
+mkdir "$project"
+printf '9\n\n' | "$install" >/dev/null
+if "$install" workbuddy "$p/missing" 2>/dev/null; then exit 1; fi
+ln -s "$HOME/.codebuddy" "$project/.codebuddy"
+if "$install" workbuddy "$project" 2>/dev/null; then exit 1; fi
+unlink "$project/.codebuddy"
+printf '9\n%s\n' "$project" | "$install" >/dev/null
+wb="$project/.codebuddy/skills/mac-storage-review"
+cmp "$wb/SKILL.md" mac-storage-review/SKILL.md
+codesign --verify --strict --all-architectures "$wb/DiskLens.app"
+if "$install" workbuddy "$project" 2>/dev/null; then exit 1; fi
+# Verify exactly one plain document and no binaries, even hidden files.
+ditto -x -k "$from/mac-storage-review-lite.zip" "$p/lite"
+cmp "$p/lite/mac-storage-review/SKILL.md" mac-storage-review/SKILL.md
+test "$(find "$p/lite" -mindepth 1 | wc -l)" -eq 2
+# Run a copy of the launcher with a probe instead of opening a browser or scanning a real home.
+probe="$p/启动 测试"
+mkdir -p "$probe/DiskLens.app/Contents/MacOS"
+cp "$wb/磁盘盘点.command" "$probe/"
+printf '%s\n' '#!/bin/sh' 'test "$#" -eq 1 && test "$1" = "--open"' > "$probe/DiskLens.app/Contents/MacOS/DiskLens"
+chmod +x "$probe/DiskLens.app/Contents/MacOS/DiskLens"
+(cd / && "$probe/磁盘盘点.command")
+echo 'PASS: project install, isolated text skill, launcher reuse'
 CODEX_HOME="$p/codex custom" "$install" codex >/dev/null
 CLAUDE_CONFIG_DIR="$p/claude custom" "$install" claude >/dev/null
 for f in 'codex custom' 'claude custom'; do test -s "$p/$f/skills/mac-storage-review/SKILL.md"; done
