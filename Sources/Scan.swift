@@ -1,11 +1,10 @@
 import Foundation
 
-func scan(prior:Obj?=nil,progress:(String)->Void) throws -> (Obj,Obj) {
+func scan(mode:ScanMode = .normal,prior:Obj?=nil,progress:(String)->Void) throws -> (Obj,Obj) {
     let start=Date()
     progress("正在读取 APFS 容量")
     _=try capacity()
-    progress("正在统计用户目录、应用与系统资源")
-    let (raw,warnings)=try usage(dataRoot,5)
+    let (raw,warnings)=try volumeUsage(mode,progress:progress)
     guard let scanned=raw[dataRoot] else {throw Failure("数据卷读取失败。请检查磁盘权限。")}
     var errors=warnings.count
     var sizes=[String:Int]()
@@ -68,7 +67,7 @@ func scan(prior:Obj?=nil,progress:(String)->Void) throws -> (Obj,Obj) {
     let clock=ISO8601DateFormatter()
     clock.timeZone = .current
     let stamp=clock.string(from:Date())
-    var report:Obj=["disk":disk,"stamp":stamp,"home":home,"nodes":nodes,"items":items,"files":files,
+    var report:Obj=["mode":mode.rawValue,"disk":disk,"stamp":stamp,"home":home,"nodes":nodes,"items":items,"files":files,
                     "seconds":round(-start.timeIntervalSinceNow*10)/10,"errors":errors,"scope":personalFolders,
                     "audit":audit,"advice":advice,"changes":Array(diff.prefix(60)),"homeVisible":homeVisible]
     if let last=prior?["stamp"] as? String,let free=prior?["free"] as? Int,free>=0 {
@@ -79,7 +78,7 @@ func scan(prior:Obj?=nil,progress:(String)->Void) throws -> (Obj,Obj) {
 
 func summary(_ r:Obj)->Obj {
     var small=Obj()
-    for key in ["stamp","disk","audit","advice","errors","seconds","last","homeVisible"] {small[key]=r[key]}
+    for key in ["mode","stamp","disk","audit","advice","errors","seconds","last","homeVisible"] {small[key]=r[key]}
     small["top"]=(r["nodes"] as? [String:[Obj]])?["/"]
     small["items"]=(r["items"] as? [Obj])?.map{row in row.filter{["name","app","tier","size","note","running"].contains($0.key)}}
     small["changes"]=Array(((r["changes"] as? [Obj]) ?? []).prefix(8))

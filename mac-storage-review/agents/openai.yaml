@@ -1,4 +1,4 @@
 interface:
   display_name: "DiskLens · Mac 磁盘盘点"
-  short_description: "打开本机磁盘分析页，查看目录增长、大文件和分级清理建议"
-  default_prompt: "请用 $mac-storage-review 打开 DiskLens 本机网页，先不要清理文件。"
+  short_description: "在 Mac 上选择普通、深度或增强扫描，打开分析页并返回本机链接"
+  default_prompt: "请用 $mac-storage-review 分析磁盘占用，打开 DiskLens 网页并给我链接，先不要清理文件。"

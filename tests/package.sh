@@ -11,6 +11,7 @@ ditto -x -k "$from/DiskLens-macOS.zip" "$p/应用"
 ditto -x -k "$from/mac-storage-review.zip" "$p/助手"
 for path in "$p/应用" "$p/助手"; do
  cmp "$path/docs/first-open.svg" docs/first-open.svg
+ cmp "$path/docs/scan-modes.png" docs/scan-modes.png
  cmp "$path/首次打开.txt" 首次打开.txt
  cmp "$path/README.md" README.md
 done

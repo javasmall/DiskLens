@@ -20,7 +20,7 @@ cp README.md LICENSE "$stage/app/"
 ditto "$app" "$stage/app/DiskLens.app"
 for package in app skill; do
     mkdir -p "$stage/$package/docs"
-    cp docs/first-open.svg "$stage/$package/docs/"
+    cp docs/first-open.svg docs/scan-modes.png "$stage/$package/docs/"
     cp demo.gif 首次打开.txt "$stage/$package/"
 done
 ditto -c -k --norsrc "$stage/app" "$stage/DiskLens-macOS.zip"

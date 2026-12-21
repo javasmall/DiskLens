@@ -2,6 +2,10 @@ import Foundation
 
 func usage(_ path:String,_ depth:Int) throws -> ([String:Int],[String]) {
     let (out,err,rc)=try run("/usr/bin/du",["-x","-k","-d",String(depth),path],timeout:600)
+    return parseUsage(path,out,err,rc)
+}
+
+func parseUsage(_ path:String,_ out:Data,_ err:Data,_ rc:Int32) -> ([String:Int],[String]) {
     var result=[String:Int]()
     for bytes in out.split(separator:10) {
         guard let line=String(bytes:bytes,encoding:.utf8),let tab=line.firstIndex(of:"\t"),

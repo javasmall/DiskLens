@@ -15,7 +15,7 @@ struct Session {
         origin="http://"+host
         base=origin+prefix
     }
-    func read(_ endpoint:String)->Obj? {
+    func read(_ endpoint:String, mode:ScanMode = .normal)->Obj? {
         guard let url=URL(string:base+endpoint) else {return nil}
         let config=URLSessionConfiguration.ephemeral
         config.connectionProxyDictionary=[:]
@@ -24,6 +24,7 @@ struct Session {
         var req=URLRequest(url:url)
         if endpoint=="scan" {
             req.httpMethod="POST"
+            req.setValue(mode.rawValue,forHTTPHeaderField:"X-Scan-Mode")
             req.setValue(origin,forHTTPHeaderField:"Origin")
             req.setValue("1",forHTTPHeaderField:"X-Storage-Scan")
         }
@@ -44,14 +45,16 @@ struct Session {
         return status["service"] as? String=="mac-storage-review" && status["build"] as? String==version
     }
 }
-func launch(_ refresh:Bool) throws -> Session {
+func launch(_ requested:ScanMode?) throws -> (Session,Bool) {
     if let current=Session(),current.available {
-        if refresh && current.read("scan")==nil {throw Failure("无法刷新，请重新打开 DiskLens。")}
-        return current
+        if let mode=requested, current.read("scan",mode:mode)==nil {
+            return (current,false)
+        }
+        return (current,true)
     }
     let process=Process()
     process.executableURL=Bundle.main.executableURL
-    process.arguments=["--serve"]
+    process.arguments=["--serve","--mode",(requested ?? .normal).rawValue]
     process.currentDirectoryURL=home.url
     process.standardInput=FileHandle.nullDevice
     process.standardOutput=FileHandle.nullDevice
@@ -59,28 +62,35 @@ func launch(_ refresh:Bool) throws -> Session {
     try process.run()
     for _ in 0..<120 {
         usleep(100_000)
-        if let s=Session(),s.available {return s}
+        if let s=Session(),s.available {
+            let started = requested == nil || s.read("status")?["mode"] as? String == requested?.rawValue
+            return (s,started)
+        }
     }
     throw Failure("服务启动失败，请检查应用资源及当前用户的缓存目录权限。")
 }
 func printJSON(_ obj:Obj) throws {print(String(decoding:try encode(obj),as:UTF8.self))}
 func main() throws {
-    let args=Array(CommandLine.arguments.dropFirst())
+    var args=Array(CommandLine.arguments.dropFirst())
+    if args.first=="--mode" || args.first=="--refresh" {args.insert("--open",at:0)}
     let mode=args.first ?? "--open"
     if mode=="--version" {print("DiskLens "+version);return}
     if mode=="--capacity" {try printJSON(capacity());return}
     if mode=="--check" {try check(args.dropFirst().first);return}
     if mode=="--help" {
-        print("DiskLens [--open | --start] [--refresh] | --status | --summary | --capacity | --check [file|-] | --version")
+        print("DiskLens [--open | --start] [--refresh] [--mode normal|deep|enhanced] | --status | --summary | --capacity | --check [file|-] | --version")
         return
     }
+    guard geteuid() != 0 else {throw Failure("请以普通用户身份启动 DiskLens，在页面中选择需要的扫描模式。")}
     try fm.createDirectory(atPath:stateDir,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
     guard let directory=info(stateDir),directory.directory,directory.st_uid==getuid(),directory.st_mode & 0o022==0 else {
         throw Failure("缓存目录不安全，无法启动本地服务。")
     }
-    if mode=="--serve" {try Server().serve();return}
+    let requested=try ScanMode.request(Array(args.dropFirst()))
+    if mode=="--serve" {try Server().serve(requested ?? .normal);return}
     if mode=="--summary" || mode=="--status" {
-        guard let session=Session(),let state=session.read("status") else {throw Failure("请先启动 DiskLens。")}
+        guard let session=Session(),var state=session.read("status") else {throw Failure("请先启动 DiskLens。")}
+        state["url"]=session.base
         if mode=="--status" {try printJSON(state);return}
         guard state["busy"] as? Bool==false,state["error"] as? String=="",let result=session.read("summary") else {
             try printJSON(state);exit(3)
@@ -89,11 +99,12 @@ func main() throws {
         return
     }
     guard mode=="--open" || mode=="--start" || mode.hasPrefix("-psn_") else {throw Failure("不支持此参数。使用 --help 查看可用命令。")}
-    let service=try launch(args.contains("--refresh"))
-    print(service.base)
+    let (service,accepted)=try launch(requested)
+    print(service.base);fflush(stdout)
     if mode != "--start" {
         guard let url=URL(string:service.base),NSWorkspace.shared.open(url) else {throw Failure("浏览器未能打开，请在本机访问打印的网址。")}
     }
+    if !accepted {throw Failure("未启动新扫描，请检查页面。若已有扫描在进行，请等它结束后再切换模式。")}
 }
 
 do {try main()} catch {

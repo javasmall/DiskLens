@@ -4,7 +4,7 @@
 
 **在 Mac 上找出占空间的目录，看看哪些文件值得清理。**
 
-[下载完整 Skill][full]　·　[下载 Mac 应用][app]　·　[安装指南](#安装与使用)　·　[首次打开被拦截](#首次打开与校验)　·　[更新记录][releases]
+[下载完整 Skill][full]　·　[下载 Mac 应用][app]　·　[安装指南](#安装与使用)　·　[三种扫描模式](#三种扫描模式)　·　[首次打开被拦截](#首次打开与校验)　·　[更新记录][releases]
 
 macOS 12+　·　Apple 芯片 / Intel　·　APFS 启动盘　·　MIT
 
@@ -39,16 +39,38 @@ macOS 12+　·　Apple 芯片 / Intel　·　APFS 启动盘　·　MIT
 用 mac-storage-review 打开 DiskLens，先不要清理。
 ```
 
-浏览器打开分析页即表示启动成功。首次启动自动扫描，再次打开会复用已有结果。你也可以按需要换一种问法。
+**不用等扫描结束。** 双击应用或让助手开始盘点，浏览器会先打开本机分析页。你可以看到扫描进度，完成后原页自动显示结果。通过 Skill 启动时，助手还会在回复中给出可点击的本机链接。网页右上角也能「复制页面链接」。链接含本次会话的访问凭据，只在这台 Mac 上使用，请勿转发。
+
+首次启动默认普通扫描。再次打开复用当前会话，想看最新占用时点「重新扫描」。
 
 | 你说 | 助手会做什么 |
 | --- | --- |
 | “这台 Mac 还剩多少空间？” | 只查容量，不打开页面。 |
-| “重新扫描，列出增长最大的三个目录。” | 更新扫描结果，与上次比较。首次扫描会建立基线。 |
+| “重新扫描，列出增长最大的三个目录。” | 打开页面并刷新普通扫描，与上次普通扫描比较。 |
+| “用深度扫描看看系统目录占了多少。” | 打开页面，请你在 macOS 系统弹窗中授权，完成后返回报告链接。 |
+| “用增强扫描检查受限目录。” | 打开页面，先检查受保护目录能否访问。权限不足时显示操作提示。 |
 | “哪些缓存可以优先清理？列出占用和影响。” | 分开说明可再生成的缓存、需确认的副本和应在应用内处理的数据。 |
 | “只复核这份清单，别删文件。” | 重新核对路径、大小、文件标识和运行状态，报告变化和跳过原因。 |
 
-### 各助手安装方式
+## 三种扫描模式
+
+在页面顶部选择模式，再点「开始扫描」。切换选项不会立即请求权限。磁盘名称旁的标签标明当前报告来自哪种模式。
+
+| 模式 | 适合什么时候用 | 需要做什么 |
+| --- | --- | --- |
+| **普通扫描** | 日常查容量、找大文件和缓存 | 直接使用当前权限，无需管理员授权。 |
+| **深度扫描** | 统计差额较大，想多看一些系统目录 | 在 macOS 弹窗中确认管理员授权。部分隐私目录可能仍受保护。 |
+| **增强扫描** | 想进一步覆盖受隐私保护的目录 | 先手动开启完全磁盘访问权限，重启相关程序，再通过管理员授权。 |
+
+![已选深度扫描，当前仍显示上一次普通扫描的示例报告](docs/scan-modes.png)
+
+**增强扫描怎么开？** 在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中，给实际发起扫描且你信任的程序授权。双击启动时通常是 DiskLens，命令行或 Skill 启动时也可能是终端或助手。macOS 12 的入口在「系统偏好设置 → 安全性与隐私 → 隐私」。完全磁盘访问权限涉及个人数据，可在使用后撤销。授权后退出并重开相关程序，若旧服务仍在运行，可在「活动监视器」中退出 DiskLens 后重新打开。[了解 Apple 的权限设置](https://support.apple.com/zh-cn/guide/security/secddd1d86a6/web)
+
+增强扫描会尝试打开几个受保护的目录来检查可读性，不读取其中的邮件或消息内容。检查无法确认时会停止并显示提示。个人目录始终按当前用户权限统计。程序另行核对数据卷上的 `private`、`Library`、`System` 和 `.fseventsd`，按目录采用覆盖更完整的结果，避免重复计数。深度和增强使用相同的系统统计命令，若已有完全磁盘访问权限，两者结果可能相同。即使授权，部分路径和 APFS 差额也可能无法归类。
+
+> **只在 macOS 系统弹窗中授权。** 不要把密码发给助手或输入网页。只有固定的系统目录统计命令以管理员身份运行，网页服务、建议生成和清单复核仍以普通用户身份运行。取消授权或扫描失败时，已有报告保留并注明状态。三种模式分别记录「最近变化」，首次使用某种模式时会建立基线。
+
+## 各助手安装方式
 
 安装器里找不到你的工具，或安装脚本被拦截时，也可以手动复制。访达按 **⌘⇧G** 输入目标目录，把解压后的整个 **`mac-storage-review` 文件夹**放进去。完整包里 `SKILL.md` 和 `DiskLens.app` 应该在同一层。
 
@@ -83,6 +105,8 @@ macOS 12+　·　Apple 芯片 / Intel　·　APFS 启动盘　·　MIT
 ```sh
 ./DiskLens.app/Contents/MacOS/DiskLens --open
 ```
+
+默认打开网页并输出本机链接。添加 `--mode normal`、`--mode deep` 或 `--mode enhanced` 可发起对应的新扫描。使用 `--status` 查看进度和当前链接。仅在明确不想打开浏览器时用 `--start` 替换 `--open`。轻量 Skill 请搭配 1.1.0 或更新版本的应用。
 
 应用已放进系统「应用程序」目录时，也可直接运行 `open /Applications/DiskLens.app`。
 
@@ -142,6 +166,6 @@ grep '  mac-storage-review-lite.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 [full]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip
 [app]: https://github.com/javasmall/DiskLens/releases/latest/download/DiskLens-macOS.zip
 [lite]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review-lite.zip
-[video]: https://github.com/javasmall/DiskLens/releases/download/v1.0.2/DiskLens-demo.mp4
+[video]: https://github.com/javasmall/DiskLens/releases/download/v1.1.0/DiskLens-demo.mp4
 [checksums]: https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt
 [releases]: https://github.com/javasmall/DiskLens/releases

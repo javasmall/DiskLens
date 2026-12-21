@@ -3,7 +3,6 @@ import Darwin
 
 let assets: [String:String] = ["index.html":"text/html; charset=utf-8","style.css":"text/css; charset=utf-8","app.js":"text/javascript; charset=utf-8","demo.mp4":"video/mp4"]
 let sessionFile="session-"+version+".json"
-let baseline="baseline.json"
 let jsonType="application/json; charset=utf-8"
 
 final class Inventory {
@@ -22,16 +21,19 @@ final class Inventory {
         if route=="summary" {return brief}
         return (try? encode(status)) ?? Data("{}".utf8)
     }
-    func start() {
+    @discardableResult func start(_ mode:ScanMode) -> Bool {
         lock.lock();defer {lock.unlock()}
-        if status["busy"] as? Bool == true {return}
+        if status["busy"] as? Bool == true {return false}
+        status["mode"]=mode.rawValue
         status["busy"]=true; status["stage"]="准备扫描";status["error"]="";status["warning"]=""
-        DispatchQueue.global(qos:.utility).async {self.worker()}
+        DispatchQueue.global(qos:.utility).async {self.worker(mode)}
+        return true
     }
-    private func worker() {
+    private func worker(_ mode:ScanMode) {
+        let baseline=mode.baseline
         do {
             let old=loadJSON(stateDir+"/"+baseline) as? Obj
-            let (r,history)=try scan(prior:old) {text in
+            let (r,history)=try scan(mode:mode,prior:old) {text in
                 self.lock.lock();self.status["stage"]=text;self.lock.unlock()
             }
             let full=try encode(r),small=try encode(summary(r))
@@ -66,7 +68,7 @@ struct Response {
         self.code=code;self.body=body;self.type=type;self.headers=headers
     }
     func send(_ fd:Int32, head:Bool=false) {
-        let reason=[200:"OK",202:"Accepted",206:"Partial Content",400:"Bad Request",403:"Forbidden",404:"Not Found",416:"Range Not Satisfiable"][code] ?? "Error"
+        let reason=[200:"OK",202:"Accepted",206:"Partial Content",400:"Bad Request",403:"Forbidden",404:"Not Found",409:"Conflict",416:"Range Not Satisfiable"][code] ?? "Error"
         let security="Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; form-action 'none'; base-uri 'none'\r\n"
         let first="HTTP/1.1 \(code) \(reason)\r\nConnection: close\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\n"+headers+security+"\r\n"
         for data in head ? [Data(first.utf8)] : [Data(first.utf8),body] {
@@ -116,7 +118,8 @@ final class Server {
               navigate || ["none","same-origin"].contains(fields["sec-fetch-site"] ?? "none") else {return Response(403)}
         if first[0]=="POST" {
             guard route=="scan", fields["origin"]==origin,fields["x-storage-scan"]=="1" else {return Response(403)}
-            inventory.start()
+            guard let mode=ScanMode(rawValue:fields["x-scan-mode"] ?? "normal") else {return Response(400)}
+            guard inventory.start(mode) else {return Response(409)}
             return Response(202,Data("{}".utf8))
         }
         guard first[0]=="GET" || first[0]=="HEAD" else {return Response(403)}
@@ -143,7 +146,7 @@ final class Server {
         }
         Response(400).send(fd)
     }
-    func serve() throws {
+    func serve(_ mode:ScanMode) throws {
         let lock=open(stateDir+"/server-"+version+".lock",O_CREAT|O_EXLOCK|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC|O_RDWR,0o600)
         guard lock>=0 else {return}
         defer {close(lock)}
@@ -166,7 +169,7 @@ final class Server {
         }
         guard ready else {throw Failure("无法监听本机回环地址。")}
         host="127.0.0.1:"+String(UInt16(bigEndian:addr.sin_port))
-        inventory.start()
+        inventory.start(mode)
         try writePrivate(encode(["host":host,"prefix":prefix,"pid":Int(getpid())] as Obj),sessionFile)
         let slots=DispatchSemaphore(value:16)
         var event=pollfd(fd:fd,events:Int16(POLLIN),revents:0)

@@ -18,9 +18,18 @@
     </svg>
     <strong>DiskLens</strong><span>磁盘盘点</span>
   </div>
-  <div class="actions"><button id="demo" class="quiet" data-icon="play" aria-label="操作演示"><span>操作演示</span></button><button id="scan" data-icon="refresh">重新扫描</button></div>
+  <div class="actions"><button id="demo" class="quiet" data-icon="play" aria-label="操作演示"><span>操作演示</span></button><button id="pageLink" data-icon="copy" title="链接仅限本机访问，请勿分享">复制页面链接</button></div>
 </div></header>
 <main class="wrap">
+<section class="scanbar" aria-label="扫描设置">
+  <div id="modes" role="group" aria-label="选择扫描模式">
+    <button data-mode="normal" aria-pressed="true">普通扫描</button>
+    <button data-mode="deep" aria-pressed="false">深度扫描</button>
+    <button data-mode="enhanced" aria-pressed="false">增强扫描</button>
+  </div>
+  <span id="modeHint" role="status"></span>
+  <button id="scan" class="primary" data-icon="refresh" disabled>扫描中…</button>
+</section>
 <div id="notice" role="alert" hidden></div>
 <section class="overview" aria-label="内置磁盘使用情况">
   <div class="capacity">
@@ -33,7 +42,7 @@
     <path d="M10 42H26" stroke-width="2.5" stroke="#6a7685" stroke-linecap="round"/>
     <circle cx="49" cy="42" r="2.3" fill="#377f70"/><circle cx="49" cy="42" r="1.6" fill="#78ffd9"/>
     <path d="M16 10H44" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-   </svg><div><h1>内置磁盘 <span>APFS</span></h1><p id="used">正在统计各目录占用</p></div></div>
+   </svg><div><h1>内置磁盘 <span>APFS</span> <span id="reportMode" hidden></span></h1><p id="used">正在统计各目录占用</p></div></div>
    <div class="avail"><span>可用空间</span><b id="free">—</b></div>
   </div>
   <div id="meter" class="pending"></div><div id="legend"></div>

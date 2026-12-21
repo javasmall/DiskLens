@@ -64,7 +64,7 @@ $('#scope').onclick=()=>popup('扫描范围与统计口径',
  node('p','','目录视图主要展示数据卷前 5 层、每项至少 5 MB。系统目录和聊天库仅供查看。大文件取桌面、文稿、下载、影片、图片及 PyCharm、Vue 项目中占用至少 50 MB 的前 150 项，略过隐藏目录、依赖、应用包和符号链接。'),
  node('p','',data?'本次扫描耗时 '+data.seconds+' 秒，遇到 '+data.errors+' 条访问限制或读取提示。受限记录不代表容量，数据卷差额可在「空间分布」查看。':'正在收集统计数据。'),
  node('p','','仅对下载目录顶层、已在本机且同大小的大型 DMG 和 PKG 计算校验值，每份最多 1 GB，每轮最多读取 2 GB。进程检测只反映扫描时状态。'),
- node('p','','仅在本机保存上一次目录大小、路径摘要和空闲量。最近变化显示相差至少 10 MB 的现有目录，优先列出子目录；已消失的路径不逐项回溯。全部容量使用十进制。'));
+ node('p','','按扫描模式分别在本机保存上一次目录大小、路径摘要和空闲量。最近变化显示相差至少 10 MB 的现有目录，优先列出子目录；已消失的路径不逐项回溯。全部容量使用十进制。'));
 const tierLabels={first:'优先清理',later:'其他缓存',review:'需确认',manual:'应用内管理'};
 const tierInfo={
  first:'这些缓存可重新生成，按应用合计至少 20 MB。扫描时未检测到相关进程，执行前仍需复核。',
@@ -296,7 +296,7 @@ function render(){
    if(safe.length)summary.append(button(on?'取消优先项':'勾选优先项','link',()=>{for(const x of safe)select(x,!on);render()}))
  }
  const list=$('#entries');list.replaceChildren();
- if(!rows.length)list.append(node('div','empty',q?'没有匹配的项目':tab==='changes'?(data.last?'没有达到 10 MB 的可比目录变化':'下次扫描后，这里会列出目录的增减。'):'未发现符合条件的项目'));
+ if(!rows.length)list.append(node('div','empty',q?'没有匹配的项目':tab==='changes'?(data.last?'没有达到 10 MB 的可比目录变化':'下次使用相同模式扫描后，这里会列出目录的增减。'):'未发现符合条件的项目'));
  rows.slice(0,limit).forEach((raw,i)=>{
    const x=tab==='tree'?(byPath.get(raw.path)||raw):raw,branch=tab==='tree'&&tree.has(x.path)&&x.kind!=='app';
    const isTree=tab==='tree',row=node('div',isTree?'line gridline':'line'),id='entry'+i;
@@ -398,12 +398,43 @@ $('#save').onclick=()=>{
 async function request(path,opts){
  const r=await fetch(path,opts);if(!r.ok)throw Error('服务不可用');return r.json()
 }
+const modes={
+ normal:['普通扫描','按当前权限统计，无需管理员授权'],
+ deep:['深度扫描','通过 macOS 管理员授权，统计更多系统目录'],
+ enhanced:['增强扫描','先检查完全磁盘访问权限，再请求管理员授权']
+};
+let selected='normal',firstStatus=true,localScan=false;
+function drawModes(stage){
+ for(const b of document.querySelectorAll('[data-mode]')){
+  b.disabled=busy;
+  b.setAttribute('aria-pressed',String(b.dataset.mode===selected))
+ }
+ $('#modeHint').textContent=busy?stage:modes[selected][1];
+ $('#scan').disabled=busy;
+ $('#scan').lastChild.textContent=busy?'扫描中…':data?.mode===selected?'重新扫描':'开始扫描';
+ $('#reportMode').hidden=!data;
+ if(data)$('#reportMode').textContent=modes[data.mode||'normal'][0]
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+ if(!busy){selected=b.dataset.mode;drawModes()}
+};
+$('#pageLink').onclick=async()=>{
+ const link=new URL('.',location.href).href;
+ try{await navigator.clipboard.writeText(link);toast('已复制页面链接，仅限本机访问')}
+ catch{
+   const field=node('textarea','manual-path');field.readOnly=true;field.value=link;
+   popup('复制本机页面链接',field,node('p','fine','按 ⌘C 复制。链接可以查看本机报告，请勿分享。'));
+   field.focus();field.select()
+ }
+};
 function syncUI(status){
  const before=busy;busy=status.busy;
- $('#scan').disabled=busy;
- $('#scan').lastChild.textContent=busy?'扫描中…':'重新扫描';
+ if((busy||firstStatus||before)&&modes[status.mode])selected=status.mode;
+ firstStatus=false;
+ drawModes(status.stage);
+ if(before&&!busy&&!status.error&&data)toast(modes[data.mode||'normal'][0]+'完成，报告已更新');
  $('#status').textContent=busy?status.stage+'…':data?'上次扫描 '+when(data.stamp)+' · 用时 '+data.seconds+' 秒':status.stage;
- const msg=status.error||status.warning||'';
+ const msg=status.error?status.error+(data?' 正在显示上次成功的报告。':''):status.warning||'';
  $('#notice').textContent=msg;$('#notice').hidden=!msg;
  if(before!==busy){render();basket()}
 }
@@ -412,19 +443,27 @@ async function poll(){
  try{
   const state=await request('status');
   if(state.version&&state.version!==version){
-   if(picked.size&&data){syncUI({...state,warning:'扫描结果已更新。当前勾选仍使用之前的结果，请先导出或清空勾选。'});timer=setTimeout(poll,5000);return}
+   if(picked.size&&data&&!localScan){syncUI({...state,warning:'扫描结果已更新。当前勾选仍使用之前的结果，请先导出或清空勾选。'});timer=setTimeout(poll,5000);return}
    const r=await request('report');if(r){viewReport(r);version=state.version}
   }
+  if(!state.busy)localScan=false;
   syncUI(state);
  }catch(e){syncUI({busy:false,error:'连接失败，请重新启动磁盘盘点。当前页如有数据，仍是上次的结果。',stage:'连接失败'});console.error(e)}
  timer=setTimeout(poll,busy?1200:12000)
 }
 $('#scan').onclick=async()=>{
  if(busy)return;
- if(picked.size&&!confirm('重新扫描将清空当前勾选，是否继续？'))return;
- picked.clear();basket();clearTimeout(timer);
+ const note=picked.size?'扫描成功后会清空当前勾选。':'';
+ if(selected!=='normal'){
+  const help=selected==='enhanced'?'请先确认已为 DiskLens 或启动它的终端、助手授予完全磁盘访问权限。该权限可读取个人数据，仅对信任的程序开启。\n\n':'';
+  if(!confirm(help+'仅通过 macOS 授权弹窗允许系统工具只读统计系统目录。请勿在网页或聊天中输入密码。'+note+'继续'+modes[selected][0]+'？'))return
+ }else if(note&&!confirm(note+'继续扫描？'))return;
+ clearTimeout(timer);
  syncUI({busy:true,stage:'正在重新扫描'});
- try{await request('scan',{method:'POST',headers:{'X-Storage-Scan':'1'}})}
+ try{
+  await request('scan',{method:'POST',headers:{'X-Storage-Scan':'1','X-Scan-Mode':selected}});
+  localScan=true
+ }catch{toast('未启动新扫描，请检查当前扫描状态')}
  finally{poll()}
 };
 render();basket();poll();
