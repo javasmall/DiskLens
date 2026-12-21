@@ -403,13 +403,14 @@ const modes={
  deep:['深度扫描','通过 macOS 管理员授权，统计更多系统目录'],
  enhanced:['增强扫描','先检查完全磁盘访问权限，再请求管理员授权']
 };
-let selected='normal',firstStatus=true,localScan=false;
+let selected='normal',localScan=false,offer=false;
 function drawModes(stage){
  for(const b of document.querySelectorAll('[data-mode]')){
   b.disabled=busy;
   b.setAttribute('aria-pressed',String(b.dataset.mode===selected))
  }
  $('#modeHint').textContent=busy?stage:modes[selected][1];
+ $('#offerDeep').hidden=$('#offerCompact').hidden=busy||!offer||selected!=='normal';
  $('#scan').disabled=busy;
  $('#scan').lastChild.textContent=busy?'扫描中…':data?.mode===selected?'重新扫描':'开始扫描';
  $('#reportMode').hidden=!data;
@@ -417,6 +418,10 @@ function drawModes(stage){
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
  if(!busy){selected=b.dataset.mode;drawModes()}
+};
+$('#offerDeep').onclick=$('#offerCompact').onclick=()=>{
+ if(busy)return;
+ selected='deep';drawModes();$('#scan').focus()
 };
 $('#pageLink').onclick=async()=>{
  const link=new URL('.',location.href).href;
@@ -429,8 +434,9 @@ $('#pageLink').onclick=async()=>{
 };
 function syncUI(status){
  const before=busy;busy=status.busy;
- if((busy||firstStatus||before)&&modes[status.mode])selected=status.mode;
- firstStatus=false;
+ if(busy&&modes[status.mode])selected=status.mode;
+ if(before&&!busy)selected='normal';
+ offer=!status.error&&data?.mode==='normal'&&!busy;
  drawModes(status.stage);
  if(before&&!busy&&!status.error&&data)toast(modes[data.mode||'normal'][0]+'完成，报告已更新');
  $('#status').textContent=busy?status.stage+'…':data?'上次扫描 '+when(data.stamp)+' · 用时 '+data.seconds+' 秒':status.stage;

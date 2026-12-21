@@ -1,4 +1,4 @@
 interface:
   display_name: "DiskLens · Mac 磁盘盘点"
-  short_description: "在 Mac 上选择普通、深度或增强扫描，打开分析页并返回本机链接"
+  short_description: "默认无需管理员授权，打开 Mac 磁盘分析页，返回链接并提示可选的深度扫描"
   default_prompt: "请用 $mac-storage-review 分析磁盘占用，打开 DiskLens 网页并给我链接，先不要清理文件。"

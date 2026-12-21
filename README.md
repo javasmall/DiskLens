@@ -41,7 +41,9 @@ macOS 12+　·　Apple 芯片 / Intel　·　APFS 启动盘　·　MIT
 
 **不用等扫描结束。** 双击应用或让助手开始盘点，浏览器会先打开本机分析页。你可以看到扫描进度，完成后原页自动显示结果。通过 Skill 启动时，助手还会在回复中给出可点击的本机链接。网页右上角也能「复制页面链接」。链接含本次会话的访问凭据，只在这台 Mac 上使用，请勿转发。
 
-首次启动默认普通扫描。再次打开复用当前会话，想看最新占用时点「重新扫描」。
+**默认普通扫描，无需管理员授权。** 让助手盘点时，它会直接开始扫描。完成后先给出结果，再在报告链接旁问一句「需要深度扫描吗？」。不回复也能继续查看报告。即使上次做过深度扫描，下次盘点仍从普通模式开始。
+
+只说「打开 DiskLens」会复用当前会话。在网页上点「需要深度扫描吗？」只会选中深度模式。点「开始扫描」并确认后，才会请求管理员授权。
 
 | 你说 | 助手会做什么 |
 | --- | --- |
@@ -166,6 +168,6 @@ grep '  mac-storage-review-lite.zip$' SHA256SUMS.txt | shasum -a 256 -c -
 [full]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review.zip
 [app]: https://github.com/javasmall/DiskLens/releases/latest/download/DiskLens-macOS.zip
 [lite]: https://github.com/javasmall/DiskLens/releases/latest/download/mac-storage-review-lite.zip
-[video]: https://github.com/javasmall/DiskLens/releases/download/v1.1.0/DiskLens-demo.mp4
+[video]: https://github.com/javasmall/DiskLens/releases/download/v1.1.1/DiskLens-demo.mp4
 [checksums]: https://github.com/javasmall/DiskLens/releases/latest/download/SHA256SUMS.txt
 [releases]: https://github.com/javasmall/DiskLens/releases

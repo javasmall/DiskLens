@@ -18,7 +18,7 @@
     </svg>
     <strong>DiskLens</strong><span>磁盘盘点</span>
   </div>
-  <div class="actions"><button id="demo" class="quiet" data-icon="play" aria-label="操作演示"><span>操作演示</span></button><button id="pageLink" data-icon="copy" title="链接仅限本机访问，请勿分享">复制页面链接</button></div>
+  <div class="actions"><button id="demo" class="quiet" data-icon="play" aria-label="操作演示"><span>操作演示</span></button><button id="offerDeep" class="link" hidden title="选择深度扫描，开始前需确认管理员授权">需要深度扫描吗？</button><button id="pageLink" data-icon="copy" title="链接仅限本机访问，请勿分享">复制页面链接</button></div>
 </div></header>
 <main class="wrap">
 <section class="scanbar" aria-label="扫描设置">
@@ -27,7 +27,7 @@
     <button data-mode="deep" aria-pressed="false">深度扫描</button>
     <button data-mode="enhanced" aria-pressed="false">增强扫描</button>
   </div>
-  <span id="modeHint" role="status"></span>
+  <div class="modeInfo"><span id="modeHint" role="status"></span><button id="offerCompact" class="link" hidden>需要深度扫描吗？</button></div>
   <button id="scan" class="primary" data-icon="refresh" disabled>扫描中…</button>
 </section>
 <div id="notice" role="alert" hidden></div>

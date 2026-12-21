@@ -10,7 +10,7 @@ let library = home + "/Library", support = library + "/Application Support", cac
 let stateDir = cache + "/mac-storage-review"
 let mb = 1_000_000
 let personalFolders = ["Downloads","Desktop","Documents","Movies","Pictures","PycharmProjects","vue_project"]
-let version = "1.1.0"
+let version = "1.1.1"
 
 struct Failure: Error, CustomStringConvertible {
     let description: String

@@ -272,13 +272,20 @@ textarea{width:100%;height:45vh;resize:vertical;border:1px solid var(--line);fon
 #modes button{min-height:32px;background:transparent;color:var(--mid);border:0;border-radius:8px;padding:5px 16px;white-space:nowrap}
 #modes button[aria-pressed=true]{color:var(--accent);background:var(--paper);font-weight:600;box-shadow:0 1px 4px #10244a14;opacity:1}
 #modes button:not(:disabled):hover{color:var(--accent)}
-#modeHint{color:var(--mid);font-size:.84rem;flex:1;min-width:135px}
+.modeInfo{flex:1;min-width:135px;color:var(--mid);font-size:.84rem}
+#offerCompact{display:none}
+#offerDeep,#offerCompact{font-size:.84rem;padding:0}
+@media(max-width:800px){
+ #offerDeep{display:none}
+ #offerCompact{display:inline-flex;margin-left:8px;min-height:22px}
+}
 #reportMode{background:var(--active);color:var(--accent);letter-spacing:0}
 #scan{min-height:38px;min-width:110px}
 .overview{margin-top:15px}
 @media(max-width:730px){
  .scanbar{gap:8px;margin-top:14px}
- #modeHint{order:3;flex:1 0 100%;font-size:.8rem}
+ .modeInfo{order:3;flex:1 0 100%;font-size:.8rem;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+ #offerCompact{font-size:.8rem;margin:0}
  #modes{flex:1}
  #modes button{flex:1;padding:5px 6px;font-size:.81rem}
  #scan{min-width:0;font-size:.82rem;padding:6px 10px}
